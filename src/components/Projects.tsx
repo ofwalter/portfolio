@@ -12,7 +12,7 @@ export function Projects() {
           return (
             <Row key={i} href={href}>
               {/* Phone: stacked. Tablet: title | tags, then blurb. Wide: title | blurb | tags. */}
-              <div className="grid gap-x-12 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline xl:grid-cols-[300px_minmax(0,1fr)_210px]">
+              <div className="grid gap-x-12 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline xl:grid-cols-[250px_minmax(0,1fr)_210px] xl:gap-x-10">
                 <h3
                   className={`font-serif text-2xl leading-tight transition-colors group-hover/link:text-white ${href ? "text-accent" : "text-heading"}`}
                 >
