@@ -69,7 +69,7 @@ export const experience: Job[] = [
 
 export const projects: Project[] = [
   {
-    title: "Log Analysis Agent",
+    title: "Log Analysis Pipeline",
     slug: "log-analysis-agent",
     type: "work",
     description:

@@ -170,7 +170,7 @@ export type Project = {
 export const projects: Project[] = [
   { title: "OS Wallet", slug: "os-wallet", type: "personal", /* … */ },
   { title: "CRM + MCP", slug: "crm-mcp", type: "personal", /* … */ },
-  { title: "Log Analysis Agent", slug: "log-analysis-agent", type: "work", /* … */ },
+  { title: "Log Analysis Pipeline", slug: "log-analysis-agent", type: "work", /* … */ },
   { title: "Case Routing Agent", slug: "case-routing-agent", type: "work", /* … */ },
 ];
 
