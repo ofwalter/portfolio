@@ -142,6 +142,10 @@ export const site = {
     links: { github: "github", demo: "demo" },
     workNote: "Built internally at SAS, so the code isn't public.",
     screenshotPlaceholder: "screenshot goes here",
+    // <PipelineDiagram> loop labels. backTo and continueTo are read by screen readers only.
+    pipeline: { no: "no", yes: "yes", backTo: "back to", continueTo: "continue to" },
+    // <BeforeAfter> panel labels.
+    example: { before: "Before", after: "After" },
   },
   notFound: { title: "Page Not Found", back: "back home" },
   game: {

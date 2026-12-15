@@ -160,6 +160,229 @@
     font-size: 13px;
   }
 
+  /* <PipelineDiagram>: steps go down on narrow containers and across on wide ones. */
+  .pipeline {
+    --gap: 28px;
+    --line: #34343a;
+    container-type: inline-size;
+    margin-block: 8px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+  }
+
+  /* .pipeline in front so these beat the generic .case-study ol rules. */
+  .pipeline .pipeline-steps {
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .pipeline-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Arrow to the next step. */
+  .pipeline-step:not(:last-child)::after,
+  .pipeline-card::after {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--color-muted);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .pipeline-step:not(:last-child)::after {
+    content: "↓";
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--gap);
+  }
+
+  .pipeline-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "num tag" "name name" "text text";
+    align-content: start;
+    column-gap: 8px;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--color-bg);
+  }
+
+  .pipeline-card[data-highlight] {
+    border-color: var(--color-accent);
+  }
+
+  .pipeline-num,
+  .pipeline-tag {
+    color: var(--color-muted);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 12px;
+  }
+
+  .pipeline-num {
+    grid-area: num;
+  }
+
+  .pipeline-tag {
+    grid-area: tag;
+  }
+
+  .pipeline-name {
+    grid-area: name;
+    margin-top: 6px;
+    color: var(--color-heading);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .pipeline-text {
+    grid-area: text;
+    margin-top: 4px;
+    color: var(--color-text-dim);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .pipeline-loop {
+    position: relative;
+    padding: 12px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    background: var(--color-bg);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  /* Line from the step down into its loop. */
+  .pipeline-loop::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 1px;
+    height: 16px;
+    background: var(--color-muted);
+  }
+
+  /* The "no" rail runs from the last item back up to the first. */
+  .pipeline-loop-body {
+    position: relative;
+    padding-left: 30px;
+  }
+
+  .pipeline-loop-body::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: 12px;
+    border: 1px solid var(--color-muted);
+    border-right: 0;
+  }
+
+  .pipeline-loop-body::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 21px;
+    border-block: 4px solid transparent;
+    border-left: 6px solid var(--color-muted);
+    transform: translateY(calc(-50% + 0.5px));
+  }
+
+  .pipeline-loop-no {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    padding-block: 2px;
+    background: var(--color-bg);
+    color: var(--color-text-dim);
+    font-size: 11px;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .pipeline .pipeline-loop ol {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-dim);
+  }
+
+  .pipeline-loop li[data-check] {
+    color: var(--color-heading);
+  }
+
+  .pipeline-loop-yes {
+    margin-top: 10px;
+    padding-left: 30px;
+    color: var(--color-text-dim);
+  }
+
+  @container (width >= 720px) {
+    .pipeline .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      column-gap: var(--gap);
+      row-gap: 16px;
+    }
+
+    /* Each step takes both rows, so all cards share row 1 and match in height. */
+    .pipeline-step {
+      display: grid;
+      grid-column: var(--col) / span var(--span);
+      grid-row: 1 / span 2;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+      gap: inherit;
+    }
+
+    .pipeline-step:not(:last-child)::after {
+      content: none;
+    }
+
+    .pipeline-card {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .pipeline-step:not(:last-child) .pipeline-card::after {
+      content: "→";
+      top: 0;
+      bottom: 0;
+      left: 100%;
+      width: var(--gap);
+    }
+
+    .pipeline-loop {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      align-self: start;
+    }
+
+    /* Centre the line under the step's own column, not the whole loop. */
+    .pipeline-loop::before {
+      left: calc((100% - (var(--span) - 1) * var(--gap)) / var(--span) / 2);
+    }
+  }
+
   @media (width >= 64rem) {
     .case-study {
       grid-template-columns: 220px minmax(0, 1fr);

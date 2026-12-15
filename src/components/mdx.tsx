@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Fragment, type ComponentProps } from "react";
 import { site } from "@/content";
+import { BeforeAfter } from "./BeforeAfter";
+import { PipelineDiagram, Step } from "./PipelineDiagram";
 import { SmartLink } from "./SmartLink";
 
 /** <Pipeline steps="logs > parse > *llm* > review" />  (*stars* = highlighted) */
@@ -41,7 +43,10 @@ function Screenshot({ src, alt }: { src?: string; alt: string }) {
 }
 
 export const mdxComponents = {
+  BeforeAfter,
   Pipeline,
+  PipelineDiagram,
+  Step,
   Screenshot,
   a: ({ href = "", ...props }: ComponentProps<"a">) => <SmartLink href={href} {...props} />,
 };
