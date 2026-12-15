@@ -19,7 +19,7 @@ export function Projects() {
                   {project.name}
                   {href && <LinkArrow href={href} className="ml-2 size-[0.7em]" />}
                 </h3>
-                <p className="font-mono text-[13px] text-muted sm:text-right xl:order-last">
+                <p className="font-mono text-[13px] text-text-dim sm:text-right xl:order-last">
                   {project.stack.join(" · ")}
                 </p>
                 <p className="text-[15px] text-text-dim sm:col-span-2 xl:col-span-1">{project.blurb}</p>
