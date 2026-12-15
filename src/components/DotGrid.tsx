@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /** Must match the body's dot grid in globals.css. */
 const GAP = 28;
-const ALPHA = 0.1;
+const ALPHA = 0.13;
 
 /** Cursor: how far it reaches, and how far it pushes a dot at most (px). */
 const REACH = 110;
@@ -20,6 +20,7 @@ const DROP_LIFE = 7; // seconds
 const DROP_WIDTH = 46; // px, thickness of the ring
 const DROP_LIFT = 5; // px a dot moves as the ring passes
 const DROP_GLOW = 0.28; // extra opacity at the crest
+const DROP_GROW = 1.2; // extra px of dot size at the crest
 const CLICK_STRENGTH = 1.6; // a click lands a bigger drop
 
 /** A slow swell over the whole grid, so it is never fully still. */
@@ -127,6 +128,7 @@ export function DotGrid() {
           let x = homeX;
           let y = homeY - top;
           let alpha = ALPHA;
+          let crest = 0;
 
           // Swell: two slow waves crossing, a fraction of a pixel to a pixel.
           x += Math.sin(homeY * 0.012 + now * 0.5) * SWELL;
@@ -145,7 +147,7 @@ export function DotGrid() {
             const wave = Math.sin((off / DROP_WIDTH) * Math.PI * 2) * envelope * fade;
             x += (dx / dist) * wave * DROP_LIFT;
             y += (dy / dist) * wave * DROP_LIFT;
-            alpha += Math.max(wave, 0) * DROP_GLOW;
+            crest += Math.max(wave, 0);
           }
 
           const dot = pushed.get(`${i},${j}`);
@@ -154,9 +156,11 @@ export function DotGrid() {
             y += dot.y;
           }
 
-          ctx!.globalAlpha = Math.min(alpha, 0.4);
+          alpha += crest * DROP_GLOW;
+          ctx!.globalAlpha = Math.min(alpha, 0.45);
           // A 2px square matches the CSS dot; a 1px arc renders much fainter.
-          ctx!.fillRect(x - 1, y - 1, 2, 2);
+          const size = 2 + Math.min(crest, 2) * DROP_GROW;
+          ctx!.fillRect(x - size / 2, y - size / 2, size, size);
         }
       }
     }
