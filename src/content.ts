@@ -69,6 +69,22 @@ export const experience: Job[] = [
 
 export const projects: Project[] = [
   {
+    title: "Log Analysis Agent",
+    slug: "log-analysis-agent",
+    type: "work",
+    description:
+      "Self-hosted LLM pipeline that traces log errors back through microservice source code to find causes and fixes.",
+    tech: ["python", "gemma", "k8s"],
+  },
+  {
+    title: "Case Routing Agent",
+    slug: "case-routing-agent",
+    type: "work",
+    description:
+      "RAG agent that matches incoming support cases against a knowledge base to route each one to the right team.",
+    tech: ["python", "rag"],
+  },
+  {
     title: "OS Wallet",
     slug: "os-wallet",
     type: "personal",
@@ -85,22 +101,6 @@ export const projects: Project[] = [
     tech: ["next.js", "mcp"],
     // TODO: githubUrl: "https://github.com/ofwalter/<repo>",
     // TODO: demoUrl: "https://…",
-  },
-  {
-    title: "Log Analysis Agent",
-    slug: "log-analysis-agent",
-    type: "work",
-    description:
-      "Self-hosted LLM pipeline that traces log errors back through microservice source code to find causes and fixes.",
-    tech: ["python", "gemma", "k8s"],
-  },
-  {
-    title: "Case Routing Agent",
-    slug: "case-routing-agent",
-    type: "work",
-    description:
-      "RAG agent that matches incoming support cases against a knowledge base to route each one to the right team.",
-    tech: ["python", "rag"],
   },
 ];
 
