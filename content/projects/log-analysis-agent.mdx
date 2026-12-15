@@ -1,23 +1,48 @@
 ## Summary
 
-TODO: two or three sentences: what this is, who used it, and the result in one line.
+Support engineers see log errors every day that nobody has documented. I'm building a pipeline that reads the source code behind those errors and drafts an explanation for each one: what it means, what triggers it, and what to check. It runs on Kubernetes with a self-hosted Gemma model.
 
 ## Problem
 
-TODO: what was broken, who it hurt, and what it cost them. Keep it to a short paragraph or two.
+The log knowledge base was useful but under-maintained. When an error wasn't in it, you had to search old cases, ask around, or wait on someone who knew the code.
+
+The answer was usually in the source, spread across many Go and Java services. Reading all of that by hand wasn't realistic.
 
 ## Approach
 
-TODO: the approach in plain words. The pipeline steps and screenshot below are placeholders.
+Instead of waiting for errors to show up in a case, the pipeline goes through each repo and finds the messages it can log. Regular code handles finding and parsing. The model handles the parts that need reasoning.
 
-<Pipeline steps="input > process > *key step* > review > output" />
+<PipelineDiagram>
+  <Step name="Fetch" tag="code" text="Pulls a repo at a fixed commit." />
+  <Step name="Profile" tag="gemma" text="Learns how that repo writes its logs." />
+  <Step name="Scan" tag="code" text="Finds each log message and the code that triggers it." />
+  <Step name="Investigate" tag="gemma" text="Follows callers and definitions to work out the cause." highlight loop="read code > find callers > look up definitions > enough evidence?" />
+  <Step name="Publish" tag="gemma" text="Writes up the meaning, trigger and what to check." />
+</PipelineDiagram>
 
-<Screenshot alt="TODO: describe the screenshot" />
+Two decisions mattered most:
+
+- **Self-hosted model.** The input is private source code, so it stays on internal infrastructure.
+- **Depth over speed.** Each repo only needs a full run once, so the model can take extra steps to follow an error through the code.
+
+<BeforeAfter
+  note="Illustrative example, not real SAS data"
+  before="ERROR Failed to load profile for user {id}"
+  after="Meaning: The service couldn't load a user's profile, so the request stopped.
+Trigger: The profile lookup returned an error or timed out.
+Check: Is the profile service reachable? Does the user ID exist?"
+/>
 
 ## What went wrong
 
-TODO: the part that did not work the first time and what you changed because of it.
+The first version treated shared logging helpers as if they were the errors. One helper could have dozens of callers, each logging a different message, so the output was vague and repetitive.
+
+It also gave the model a fixed slice of code. If the cause was two functions away, the model couldn't see it and filled the gap with guesses.
+
+I redesigned it around both problems. Scan now follows helpers back to the code that calls them, and Investigate gives the model tools to look up more code when it needs it.
 
 ## Result
 
-TODO: the result, with **real numbers** once you have them.
+The pipeline is running on Kubernetes and produces structured entries for each service it processes. Next is a search API, so an engineer can paste in a log line and get the matching explanation.
+
+{/* TODO: add repos processed, entries generated and reviewed accuracy once approved to share */}
