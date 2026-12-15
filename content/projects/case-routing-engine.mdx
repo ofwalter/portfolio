@@ -1,23 +1,49 @@
 ## Summary
 
-TODO: two or three sentences: what this is, who used it, and the result in one line.
+Support cases have to reach the right team before anyone can start solving them. I built a tool that reads a case, fills in details like product and category, then recommends the three best teams with a confidence score for each. It includes a dashboard, an API and the harness that runs the model.
 
 ## Problem
 
-TODO: what was broken, who it hurt, and what it cost them. Keep it to a short paragraph or two.
+With around 30 teams, it isn't always obvious who owns a case. Descriptions can be short, and team responsibilities can overlap. When a case lands in the wrong place, it has to be reassigned and the customer waits longer.
 
 ## Approach
 
-TODO: the approach in plain words. The pipeline steps and screenshot below are placeholders.
+I used Jev, a decision model that picks from a fixed set of options instead of generating text. It can't invent a team that doesn't exist, and each option comes with a probability.
 
-<Pipeline steps="input > retrieve > *key step* > output" />
+<PipelineDiagram>
+  <Step name="Case" text="The case description comes in." />
+  <Step name="Product" text="Picks the product." context="case" />
+  <Step name="Category" text="Uses the case and product." context="case + product" />
+  <Step name="Subcategory" text="Suggests the closest match." context="case + product + category" />
+  <Step name="Assignment group" text="Uses everything above, plus the condensed team descriptions." highlight context="case + product + category + subcategory" input="team descriptions" output="top 3 + confidence" />
+</PipelineDiagram>
 
-<Screenshot alt="TODO: describe the screenshot" />
+Three decisions mattered most:
+
+- **Small context.** I condensed what each team handles into short descriptions with no personal data, so the model sees only what it needs to decide.
+- **One decision at a time.** Product and category come first, so the assignment group has more to go on.
+- **Three options instead of one.** The top three and their confidence scores show when a case is a close call.
+
+<ResultCard
+  note="Illustrative example, not real SAS data"
+  inputLabel="Case"
+  input="Scheduled reports stopped sending after last night's update."
+  fields="Product: Reporting
+Category: Scheduling
+Subcategory: Email delivery"
+  barsLabel="Teams"
+  bars="Reporting: 71
+Platform: 18
+Notifications: 6"
+  barsNote="Remaining 5% is spread across other teams."
+/>
 
 ## What went wrong
 
-TODO: the part that did not work the first time and what you changed because of it.
+The first version picked the team straight from the case description. With short descriptions and overlapping teams, it often had too little to go on. Picking product and category first gave the last decision much more to work with.
 
 ## Result
 
-TODO: the result, with **real numbers** once you have them.
+The tool takes a case and returns its product, category, likely subcategory and top three teams, through a dashboard or an API.
+
+{/* TODO: add usage and top-1 / top-3 accuracy once confirmed and approved to share */}
