@@ -47,18 +47,18 @@ export const experience: Job[] = [
     company: "SAS",
     dates: "2026 – present",
     bullets: [
-      "Filler: lead with the outcome and a number, then say how you got there.",
-      "Filler: a second result, ideally one a customer would recognise.",
-      "Filler: a third bullet about a tool you built or a process you improved.",
+      "Supporting the Viya platform suite.",
+      "Building internal AI tooling.",
+      "Working on the AI enablement initiative.",
     ],
   },
   {
     title: "Technical Support Intern",
     company: "SAS",
-    dates: "20XX – 20XX",
+    dates: "2025 – 2026",
     bullets: [
-      "Filler: something you shipped and how many people used it.",
-      "Filler: something you made faster, cheaper or more reliable.",
+      "Built a 500+ user scheduling system, replacing legacy.",
+      "Learned about and supported SAS customers through problems.",
     ],
   },
 ];
@@ -106,7 +106,7 @@ export const skills: Record<string, string[]> = {
 export const education = {
   school: "San Diego State University",
   degree: "B.S., Management Information Systems",
-  year: "20XX",
+  year: "2026",
 };
 
 // ── Labels and small print (rarely changes) ──────────────────
