@@ -236,4 +236,4 @@ public/resume.pdf
 - [ ] One customer-facing result bullet for the SAS role
 - [ ] Links for each project (GitHub/demo) and email address
 - [ ] Resume PDF in `/public`
-- [ ] Log analysis agent case-study numbers (entries written, repos covered, time saved)
+- [ ] Log analysis pipeline case-study numbers (entries written, repos covered, time saved)
