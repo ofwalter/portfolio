@@ -15,7 +15,7 @@ The serif name and an orange accent carry the personality; everything else stays
 | Framework | Next.js (App Router) + TypeScript |
 | Styling | Tailwind, tokens below set in the theme |
 | Fonts | `next/font/google`: Instrument Serif, Inter, JetBrains Mono |
-| Content | `src/content.ts` (typed) + MDX for case studies. **No CMS.** |
+| Content | `src/content.ts` (typed) + MDX for project pages. **No CMS.** |
 | Hosting | Vercel |
 | Dependencies | No animation libs, UI kits or state management |
 
@@ -163,12 +163,15 @@ export const experience: Job[] = [
   { title: "Technical Support Intern", company: "SAS", dates: "", bullets: [ /* … */ ] },
 ];
 
-export type Project = { name: string; stack: string[]; blurb: string; href: string; caseStudy?: string };
+export type Project = {
+  title: string; slug: string; type: "work" | "personal"; description: string; tech: string[];
+  published: boolean; githubUrl?: string; demoUrl?: string;
+};
 export const projects: Project[] = [
-  { name: "LSCA · Log Knowledge Base", stack: ["python", "gemma", "k8s"], blurb: "…", href: "/work/lsca", caseStudy: "lsca" },
-  { name: "Case Routing Agent", stack: ["python", "rag"], blurb: "…", href: "" },
-  { name: "OS Wallet", stack: ["next.js", "plaid", "postgres"], blurb: "…", href: "" },
-  { name: "CRM + MCP", stack: ["next.js", "mcp"], blurb: "…", href: "" },
+  { title: "OS Wallet", slug: "os-wallet", type: "personal", /* … */ },
+  { title: "CRM + MCP", slug: "crm-mcp", type: "personal", /* … */ },
+  { title: "Microservice Log Analysis Agent", slug: "log-analysis-agent", type: "work", /* … */ },
+  { title: "Case Routing Agent", slug: "case-routing-agent", type: "work", /* … */ },
 ];
 
 export const skills: Record<string, string[]> = {
@@ -198,7 +201,7 @@ src/
     Skills.tsx  Education.tsx  Contact.tsx  Footer.tsx  Clock.tsx ("use client")
     SectionLabel.tsx  Row.tsx
   content.ts
-content/case-studies/lsca.mdx
+content/projects/<slug>.mdx
 public/resume.pdf
 ```
 
@@ -222,7 +225,7 @@ public/resume.pdf
 3. Hero → Summary → Projects → Experience → Skills → Education.
 4. Contact block + Footer clock.
 5. Mobile pass at 375px.
-6. Case-study route + `lsca.mdx`.
+6. Project page route (`/work/[slug]`) + `content/projects/*.mdx`.
 7. Deploy to Vercel, add domain.
 
 ---
@@ -233,4 +236,4 @@ public/resume.pdf
 - [ ] One customer-facing result bullet for the SAS role
 - [ ] Links for each project (GitHub/demo) and email address
 - [ ] Resume PDF in `/public`
-- [ ] LSCA case-study numbers (entries written, repos covered, time saved)
+- [ ] Log analysis agent case-study numbers (entries written, repos covered, time saved)
