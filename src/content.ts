@@ -131,4 +131,16 @@ export const site = {
     screenshotPlaceholder: "screenshot goes here",
   },
   notFound: { title: "Page Not Found", back: "back home" },
+  game: {
+    link: "play game",
+    title: "Skate to the Top",
+    back: "back home",
+    hint: "← → move · space jump · jump again to kickflip · r restart",
+    canvasLabel: "A platformer: an orange skateboarder climbing platforms to reach the flag at the top.",
+    controls: { left: "move left", right: "move right", jump: "jump" },
+    popup: "kickflip!",
+    win: "You made it",
+    stats: { time: "time", flips: "kickflips", best: "best" },
+    again: "play again",
+  },
 };
