@@ -77,12 +77,12 @@ export const projects: Project[] = [
     tech: ["python", "gemma", "k8s"],
   },
   {
-    title: "Case Routing Agent",
-    slug: "case-routing-agent",
+    title: "Case Routing Engine",
+    slug: "case-routing-engine",
     type: "work",
     description:
-      "RAG agent that matches incoming support cases against a knowledge base to route each one to the right team.",
-    tech: ["python", "rag"],
+      "Uses a decision model to recommend the top three teams for a support case, each with a confidence score.",
+    tech: ["python", "jev", "api"],
   },
   {
     title: "OS Wallet",

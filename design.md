@@ -171,7 +171,7 @@ export const projects: Project[] = [
   { title: "OS Wallet", slug: "os-wallet", type: "personal", /* … */ },
   { title: "CRM + MCP", slug: "crm-mcp", type: "personal", /* … */ },
   { title: "Log Analysis Pipeline", slug: "log-analysis-agent", type: "work", /* … */ },
-  { title: "Case Routing Agent", slug: "case-routing-agent", type: "work", /* … */ },
+  { title: "Case Routing Engine", slug: "case-routing-engine", type: "work", /* … */ },
 ];
 
 export const skills: Record<string, string[]> = {
