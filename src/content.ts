@@ -34,10 +34,9 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/owenfwalter/",
     resume: "/resume.pdf", // replace public/resume.pdf
   },
-  summary: [
-    "Filler: a short paragraph about what you do now. Two or three sentences is plenty, focused on the kind of problems you take on and who you solve them for.",
-    "Filler: a second short paragraph about where you are heading next, and what you are building to get there.",
-  ],
+  // One intro statement, about two lines on a laptop.
+  summary:
+    "I build AI agents, LLM pipelines and internal tools that turn messy support problems into something usable, currently on the technical support team at SAS.",
 };
 
 // ── Experience ───────────────────────────────────────────────

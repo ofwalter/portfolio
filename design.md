@@ -90,7 +90,7 @@ Footer
 - Quick links (mono, lowercase): `↗ resume  ↗ github  ↗ linkedin  ↗ get in touch` (the last one goes to `#contact`).
 
 ### Summary
-- Section label + two short paragraphs. No card or border.
+- Section label + one intro statement spanning the full column: 22px on phones, 24px from `sm`, line-height 1.4, `heading`. About two lines on a laptop. No card or border.
 
 ### Experience
 - One row per role. Header line: **Title · Company** (left), date range in mono (right, wraps under on mobile).
@@ -154,10 +154,7 @@ export const profile = {
   location: "San Diego, CA",
   email: "",
   links: { github: "", linkedin: "", resume: "/resume.pdf" },
-  summary: [
-    "I take messy production problems in enterprise software and turn them into tools people actually use. …",
-    "Now moving toward forward deployed and applied AI roles, building with LLMs, RAG and MCP.",
-  ],
+  summary: "I build AI agents, LLM pipelines and internal tools … currently on the technical support team at SAS.",
 };
 
 export type Job = { title: string; company: string; dates: string; bullets: string[] };
