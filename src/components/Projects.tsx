@@ -1,5 +1,5 @@
 import { projects, site } from "@/content";
-import { ArrowUpRight } from "./ArrowUpRight";
+import { LinkArrow } from "./ArrowUpRight";
 import { Row } from "./Row";
 import { Section } from "./Section";
 
@@ -17,7 +17,7 @@ export function Projects() {
                   className={`font-serif text-2xl leading-tight transition-colors group-hover/link:text-white ${href ? "text-accent" : "text-heading"}`}
                 >
                   {project.name}
-                  {href && <ArrowUpRight className="ml-2 size-[0.7em]" />}
+                  {href && <LinkArrow href={href} className="ml-2 size-[0.7em]" />}
                 </h3>
                 <p className="font-mono text-[13px] text-muted sm:text-right xl:order-last">
                   {project.stack.join(" · ")}

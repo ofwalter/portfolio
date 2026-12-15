@@ -1,5 +1,5 @@
 import { profile, site } from "@/content";
-import { ArrowUpRight } from "./ArrowUpRight";
+import { LinkArrow } from "./ArrowUpRight";
 import { SmartLink } from "./SmartLink";
 
 export function Hero() {
@@ -20,7 +20,7 @@ export function Hero() {
         {links.map(({ label, href }) => (
           <li key={label}>
             <SmartLink href={href} className="text-link inline-flex min-h-11 items-center gap-2">
-              <ArrowUpRight />
+              <LinkArrow href={href} />
               {label}
             </SmartLink>
           </li>
