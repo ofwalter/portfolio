@@ -14,12 +14,12 @@ const STIFFNESS = 0.06;
 const DAMPING = 0.82;
 
 /** Droplets: a ring that spreads out like a drop landing in still water. */
-const DROP_EVERY = [2.5, 5.5]; // seconds between drops, random in this range
+const DROP_EVERY = [1, 2]; // seconds between drops, random in this range
 const DROP_SPEED = 70; // px per second
 const DROP_LIFE = 7; // seconds
 const DROP_WIDTH = 46; // px, thickness of the ring
-const DROP_LIFT = 3.5; // px a dot moves as the ring passes
-const DROP_GLOW = 0.16; // extra opacity at the crest
+const DROP_LIFT = 5; // px a dot moves as the ring passes
+const DROP_GLOW = 0.28; // extra opacity at the crest
 const CLICK_STRENGTH = 1.6; // a click lands a bigger drop
 
 /** A slow swell over the whole grid, so it is never fully still. */
