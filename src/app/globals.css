@@ -335,20 +335,124 @@
     color: var(--color-text-dim);
   }
 
+  /* Context chips under a step: what it receives. The newest chip is brighter. */
+  .pipeline .pipeline-context ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pipeline-context li {
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--color-muted);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  .pipeline-context li[data-new] {
+    color: var(--color-heading);
+  }
+
+  /* An extra input joining from the side, and what the step returns. */
+  .pipeline-input,
+  .pipeline-output {
+    position: relative;
+    padding: 6px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-text-dim);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .pipeline-output {
+    border-style: solid;
+    color: var(--color-heading);
+  }
+
+  .pipeline-input::after,
+  .pipeline-output::before {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--color-muted);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  /* Narrow: the input sits beside its card, the output below the step. */
+  .pipeline-step:has(.pipeline-input) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 8.5rem);
+    column-gap: 28px;
+  }
+
+  .pipeline-step:has(.pipeline-input) > * {
+    grid-column: 1 / -1;
+  }
+
+  .pipeline-step:has(.pipeline-input) > .pipeline-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pipeline-step > .pipeline-input {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .pipeline-input::after {
+    content: "←";
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 28px;
+  }
+
+  .pipeline-output {
+    margin-top: 12px;
+  }
+
+  .pipeline-output::before {
+    content: "↓";
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    height: 28px;
+  }
+
   @container (width >= 720px) {
     .pipeline .pipeline-steps {
       display: grid;
       grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
-      grid-template-rows: auto auto;
+      grid-template-rows: repeat(var(--rows), auto);
       column-gap: var(--gap);
       row-gap: 16px;
+      --rows: 2;
+      --card-row: 1;
     }
 
-    /* Each step takes both rows, so all cards share row 1 and match in height. */
-    .pipeline-step {
+    /* A row above the cards for side inputs. */
+    .pipeline .pipeline-steps[data-input] {
+      --rows: 3;
+      --card-row: 2;
+    }
+
+    /* Each step takes every row, so all cards share a row and match in height. */
+    .pipeline-step,
+    .pipeline-step:has(.pipeline-input) {
       display: grid;
       grid-column: var(--col) / span var(--span);
-      grid-row: 1 / span 2;
+      grid-row: 1 / span var(--rows);
       grid-template-columns: subgrid;
       grid-template-rows: subgrid;
       gap: inherit;
@@ -358,12 +462,46 @@
       content: none;
     }
 
-    .pipeline-card {
+    .pipeline-step > .pipeline-card,
+    .pipeline-step:has(.pipeline-input) > .pipeline-card {
       grid-column: 1;
-      grid-row: 1;
+      grid-row: var(--card-row);
     }
 
-    .pipeline-step:not(:last-child) .pipeline-card::after {
+    .pipeline-step > .pipeline-input {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: end;
+    }
+
+    .pipeline-input::after {
+      content: "↓";
+      top: 100%;
+      bottom: auto;
+      left: 0;
+      right: 0;
+      width: auto;
+      height: 16px;
+    }
+
+    .pipeline-step > .pipeline-context {
+      grid-column: 1;
+      grid-row: calc(var(--card-row) + 1);
+    }
+
+    .pipeline-step > .pipeline-output {
+      grid-column: 2;
+      grid-row: var(--card-row);
+      align-self: center;
+      margin-top: 0;
+    }
+
+    .pipeline-output::before {
+      content: none;
+    }
+
+    .pipeline-step:not(:last-child) .pipeline-card::after,
+    .pipeline-card[data-output]::after {
       content: "→";
       top: 0;
       bottom: 0;
@@ -373,7 +511,7 @@
 
     .pipeline-loop {
       grid-column: 1 / -1;
-      grid-row: 2;
+      grid-row: calc(var(--card-row) + 1);
       align-self: start;
     }
 
