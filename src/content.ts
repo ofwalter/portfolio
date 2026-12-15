@@ -87,7 +87,7 @@ export const projects: Project[] = [
     // TODO: demoUrl: "https://…",
   },
   {
-    title: "Microservice Log Analysis Agent",
+    title: "Log Analysis Agent",
     slug: "log-analysis-agent",
     type: "work",
     description: "TODO: one sentence on what this does and who it helps.",
