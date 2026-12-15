@@ -30,8 +30,16 @@ const FLIP_TIME = 0.42;
 const PW = 20; // player hitbox width
 const STEP = 1 / 120;
 const BEST_KEY = "skate-best";
+/** Crumbling ledges: how long they hold once stood on, and how long until they come back. */
+const CRUMBLE_HOLD = 0.45;
+const CRUMBLE_BACK = 2.4;
 
-type Plat = { x: number; y: number; w: number };
+type Kind = "solid" | "move" | "crumble";
+/**
+ * Moving ledges slide around `home` by `range` px; `timer` counts up on a crumbling
+ * ledge once stood on (-1 while intact).
+ */
+type Plat = { x: number; y: number; w: number; kind: Kind; home: number; range: number; speed: number; phase: number; timer: number };
 type Input = { left: boolean; right: boolean; jump: boolean; queued: boolean };
 type Win = { time: number; best: number };
 
@@ -45,10 +53,17 @@ function mulberry32(seed: number) {
   };
 }
 
-/** Ground, a zig-zag of ledges (every 5th gap needs the kickflip), and a goal at the top. */
+function ledge(x: number, y: number, w: number, kind: Kind = "solid", range = 0, speed = 0, phase = 0): Plat {
+  return { x, y, w, kind, home: x, range, speed, phase, timer: -1 };
+}
+
+/**
+ * Ground, a zig-zag of ledges, and a goal at the top. Every 5th gap needs the double jump.
+ * Past the first few, ledges start to move or crumble, more often the higher you get.
+ */
 function buildLevel(): Plat[] {
   const rand = mulberry32(11);
-  const plats: Plat[] = [{ x: 0, y: 0, w: W }];
+  const plats: Plat[] = [ledge(0, 0, W)];
   let y = 0;
   let cx = W / 2;
   for (let i = 1; i <= 26; i++) {
@@ -59,10 +74,76 @@ function buildLevel(): Plat[] {
     if (nx < w / 2 + 8 || nx > W - w / 2 - 8) nx = 2 * cx - nx;
     nx = Math.min(W - w / 2 - 8, Math.max(w / 2 + 8, nx));
     cx = nx;
-    plats.push({ x: cx - w / 2, y, w });
+    const roll = rand();
+    const odds = i < 4 ? 0 : 0.35 + (i / 26) * 0.35;
+    if (roll < odds / 2) {
+      const range = Math.min(25 + rand() * 30, cx - w / 2 - 8, W - cx - w / 2 - 8);
+      plats.push(ledge(cx - w / 2, y, w, "move", Math.max(0, range), 1.2 + rand() * 0.9, rand() * Math.PI * 2));
+    } else if (roll < odds) {
+      plats.push(ledge(cx - w / 2, y, w, "crumble"));
+    } else {
+      plats.push(ledge(cx - w / 2, y, w));
+    }
   }
-  plats.push({ x: W / 2 - 70, y: y - 110, w: 140 });
+  plats.push(ledge(W / 2 - 70, y - 110, 140));
   return plats;
+}
+
+/** Solid ledges are a plain line; moving ones show their track; crumbling ones are cracked and shake before they go. */
+function drawLedge(ctx: CanvasRenderingContext2D, plat: Plat, goal: boolean) {
+  const { y, w } = plat;
+  let x = plat.x;
+  ctx.lineWidth = 2;
+
+  if (plat.kind === "move") {
+    ctx.strokeStyle = "rgb(157 157 164 / 0.25)";
+    ctx.setLineDash([2, 4]);
+    ctx.beginPath();
+    ctx.moveTo(plat.home - plat.range, y + 5);
+    ctx.lineTo(plat.home + plat.range + w, y + 5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if (plat.kind === "crumble") {
+    if (plat.timer > CRUMBLE_HOLD) {
+      // Gone: a faint outline where it will come back.
+      ctx.strokeStyle = "rgb(157 157 164 / 0.15)";
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      return;
+    }
+    const shake = plat.timer >= 0 ? (Math.random() - 0.5) * 3 : 0;
+    x += shake;
+    const fade = plat.timer >= 0 ? 1 - (plat.timer / CRUMBLE_HOLD) * 0.6 : 1;
+    ctx.fillStyle = `rgb(236 236 239 / ${0.06 * fade})`;
+    ctx.fillRect(x, y, w, 10);
+    ctx.strokeStyle = `rgb(236 236 239 / ${0.7 * fade})`;
+    ctx.setLineDash([9, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x, y + shake * 0.5);
+    ctx.lineTo(x + w, y - shake * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    return;
+  }
+
+  ctx.fillStyle = "rgb(236 236 239 / 0.06)";
+  ctx.fillRect(x, y, w, 10);
+  ctx.strokeStyle = goal ? ACCENT : "rgb(236 236 239 / 0.7)";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  ctx.stroke();
+  if (plat.kind === "move") {
+    ctx.fillStyle = MUTED;
+    ctx.fillRect(x - 1, y - 1, 3, 3);
+    ctx.fillRect(x + w - 2, y - 1, 3, 3);
+  }
 }
 
 /** An orange skater standing sideways on a board. `flip` runs 0 → 1 during a kickflip, else -1. */
@@ -170,6 +251,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
     resize();
 
     const p = { x: W / 2, y: 0, vx: 0, vy: 0, face: 1, ground: true, jumps: 0, coyote: 0, buffer: 0, flip: -1, squash: 0 };
+    let on: Plat | null = null;
     let camY = 40 - viewH;
     let elapsed = 0;
     let started = false;
@@ -179,6 +261,8 @@ export function SkateGame({ copy }: { copy: Copy }) {
     const reset = () => {
       Object.assign(p, { x: W / 2, y: 0, vx: 0, vy: 0, face: 1, ground: true, jumps: 0, coyote: 0, buffer: 0, flip: -1, squash: 0 });
       camY = 40 - viewH;
+      on = null;
+      for (const plat of level) plat.timer = -1;
       elapsed = 0;
       started = false;
       done = false;
@@ -199,6 +283,18 @@ export function SkateGame({ copy }: { copy: Copy }) {
       clock += dt;
       p.squash = Math.max(0, p.squash - dt * 6);
       if (done) return;
+
+      // Ledges first, so a moving one carries you along.
+      for (const plat of level) {
+        if (plat.kind === "move") {
+          const before = plat.x;
+          plat.x = plat.home + Math.sin(clock * plat.speed + plat.phase) * plat.range;
+          if (on === plat) p.x += plat.x - before;
+        } else if (plat.kind === "crumble") {
+          if (plat.timer < 0 && on === plat) plat.timer = 0;
+          if (plat.timer >= 0 && (plat.timer += dt) > CRUMBLE_HOLD + CRUMBLE_BACK) plat.timer = -1;
+        }
+      }
 
       const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       if (!started && (dir || keys.queued)) started = true;
@@ -247,14 +343,17 @@ export function SkateGame({ copy }: { copy: Copy }) {
       const prevY = p.y;
       p.y += p.vy * dt;
       p.ground = false;
+      on = null;
       if (p.vy >= 0) {
         for (const plat of level) {
+          if (plat.timer > CRUMBLE_HOLD) continue;
           const over = p.x + PW / 2 > plat.x && p.x - PW / 2 < plat.x + plat.w;
           if (over && prevY <= plat.y && p.y >= plat.y) {
             if (p.vy > 300) p.squash = 1;
             p.y = plat.y;
             p.vy = 0;
             p.ground = true;
+            on = plat;
             p.jumps = 0;
             p.flip = -1;
             if (plat === goal) finish();
@@ -295,14 +394,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
 
       for (const plat of level) {
         if (plat.y < camY - 20 || plat.y > camY + viewH + 20) continue;
-        ctx.fillStyle = "rgb(236 236 239 / 0.06)";
-        ctx.fillRect(plat.x, plat.y, plat.w, 10);
-        ctx.strokeStyle = plat === goal ? ACCENT : "rgb(236 236 239 / 0.7)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(plat.x, plat.y);
-        ctx.lineTo(plat.x + plat.w, plat.y);
-        ctx.stroke();
+        drawLedge(ctx, plat, plat === goal);
       }
 
       // Flag on the goal.
