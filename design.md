@@ -30,10 +30,10 @@ The serif name and an orange accent carry the personality; everything else stays
 | `bg` | `#161618` | Page background |
 | `surface` | `#1b1b1e` | Cards (case-study page only) |
 | `border` | `#2a2a2e` | Row dividers, section rules |
-| `text` | `#c9c9ce` | Body |
-| `text-dim` | `#a3a3a9` | Descriptions, bullets |
+| `text` | `#d4d4d8` | Body |
+| `text-dim` | `#b6b6bc` | Descriptions, bullets |
 | `heading` | `#ececef` | Titles, job/project names |
-| `muted` | `#8a8a90` | Section labels, dates, tags, footer |
+| `muted` | `#9d9da4` | Section labels, dates, tags, footer |
 | `link` | `#d6d6da` → `#ffffff` on hover | All links |
 | `accent` | `#E08A64` | Name, linked project titles, "Let's talk" glow, case-study section labels |
 
@@ -213,7 +213,7 @@ public/resume.pdf
 - Otherwise hover states only: link color brightens, row titles go white, "Let's talk" goes white. No scroll animations.
 - Real `<a>` elements for everything clickable; external links use `target="_blank" rel="noopener"`.
 - Decorative glow and stripes are `aria-hidden`.
-- All text passes 4.5:1 on `#161618` (`muted` #8a8a90 is the floor; don't go dimmer).
+- All text passes 4.5:1 on `#161618` (`muted` #9d9da4 is the floor; don't go dimmer).
 - Smooth scroll for anchor links (`scroll-behavior: smooth`), off when `prefers-reduced-motion` is set.
 
 ---
