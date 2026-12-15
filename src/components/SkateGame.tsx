@@ -9,7 +9,6 @@ type Copy = (typeof site)["game"];
 const ACCENT = "#e08a64";
 const HEADING = "#ececef";
 const MUTED = "#9d9da4";
-const GRIP = "#55555c";
 
 /** World is W px wide; y grows downward, the ground sits at y = 0. */
 const W = 400;
@@ -27,7 +26,7 @@ const JUMP_CUT = 0.45; // letting go of jump early keeps this share of the upwar
 const COYOTE = 0.08; // seconds you can still jump after rolling off a ledge
 const BUFFER = 0.12; // seconds a jump press is remembered before landing
 const FLIP_TIME = 0.42;
-const PW = 20; // player hitbox width
+const PW = 30; // player hitbox width
 const STEP = 1 / 120;
 const BEST_KEY = "skate-best";
 /** Crumbling ledges: how long they hold once stood on, and how long until they come back. */
@@ -146,71 +145,108 @@ function drawLedge(ctx: CanvasRenderingContext2D, plat: Plat, goal: boolean) {
   }
 }
 
-/** An orange skater standing sideways on a board. `flip` runs 0 → 1 during a kickflip, else -1. */
+/**
+ * Pixel art. Each sprite is a grid of palette keys ("." is empty), drawn once to a tiny
+ * canvas and scaled up with smoothing off so the pixels stay crisp. One sprite pixel = PX world px.
+ */
+const PX = 2;
+const PALETTE: Record<string, string> = {
+  O: ACCENT, // frog
+  D: "#a85a3c", // frog outline and shade
+  L: "#f3c4a6", // belly
+  W: HEADING, // eye white, wheels
+  K: "#161618", // pupil
+  B: "#c4c4ca", // deck edge
+  G: "#4a4a50", // grip tape
+  T: MUTED, // trucks
+};
+
+/** Frog body, facing right. Rows down to the feet, which rest on the deck. */
+const FROG_TOP = [
+  "...........DDD......",
+  "..........DWWKD.....",
+  "......DDDDDWKKDD....",
+  ".....DOOOOOOOOOOD...",
+  "....DOOOOOOOOOOOOD..",
+  "....DOOOOOOOODDDDD..",
+  "...DOOOOOOOLLLLLD...",
+  "...DOOOOOOLLLLLD....",
+  "..DOODOOOLLLLD......",
+  "..DOOODOOLLLD.......",
+];
+const FROG: Record<string, string[]> = {
+  idle: [...FROG_TOP, "..DOOOODDOODD.......", "..DDDDDD.DDDD......."],
+  // Back leg kicks the ground behind the board (rows past the feet hang below the deck).
+  push: [...FROG_TOP, "..DOOO..DOODD.......", ".DOOD....DDDD.......", "DOD.................", "DD..................", "DD..................", "DDD................."],
+  // Legs stretched, mid-air.
+  air: [...FROG_TOP, "...DOOD..DOOD.......", "..DOOD....DOD.......", "..DDD.....DDD......."],
+};
+FROG.crouch = FROG.idle.filter((_, i) => i !== 4);
+FROG.blink = FROG.idle.map((row, i) => (i === 1 ? row.replace(/[WK]/g, "O") : i === 2 ? row.replace(/[WK]/g, "D") : row));
+/** Which row the feet are on, counted from the top. */
+const FEET: Record<string, number> = { idle: 11, push: 11, air: 12, crouch: 10, blink: 11 };
+
+/** Board frames: at rest, then the four faces a kickflip shows as it spins. Row 1 is the deck. */
+const BOARD: Record<string, string[]> = {
+  rest: ["B..................B", ".BBBBBBBBBBBBBBBBBB.", "....TT........TT....", "...WWWW......WWWW...", "....WW........WW...."],
+  bottom: ["....................", ".BBBBBBBBBBBBBBBBBB.", "BBBBOOOOOOOOOOOOBBBB", ".BBBBBBBBBBBBBBBBBB.", "...................."],
+  upside: ["....WW........WW....", "...WWWW......WWWW...", "....TT........TT....", ".BBBBBBBBBBBBBBBBBB.", "B..................B"],
+  grip: ["....................", ".GGGGGGGGGGGGGGGGGG.", "GGGGGGGGGGGGGGGGGGGG", ".GGGGGGGGGGGGGGGGGG.", "...................."],
+};
+const FLIP_FRAMES = ["bottom", "upside", "grip", "rest"];
+
+function makeSprite(grid: string[]) {
+  const c = document.createElement("canvas");
+  c.width = 20;
+  c.height = grid.length;
+  const g = c.getContext("2d")!;
+  grid.forEach((row, y) =>
+    [...row].forEach((key, x) => {
+      if (key === ".") return;
+      g.fillStyle = PALETTE[key];
+      g.fillRect(x, y, 1, 1);
+    }),
+  );
+  return c;
+}
+
+type Sprites = { frog: Record<string, HTMLCanvasElement>; board: Record<string, HTMLCanvasElement> };
+function makeSprites(): Sprites {
+  const map = (set: Record<string, string[]>) =>
+    Object.fromEntries(Object.entries(set).map(([k, grid]) => [k, makeSprite(grid)]));
+  return { frog: map(FROG), board: map(BOARD) };
+}
+
+/** The frog on its board. `flip` runs 0 → 1 during the double-jump kickflip, else -1. */
 function drawSkater(
   ctx: CanvasRenderingContext2D,
-  p: { x: number; y: number; vx: number; face: number; ground: boolean; flip: number; squash: number },
+  sprites: Sprites,
+  p: { x: number; y: number; face: number; ground: boolean; flip: number; squash: number },
   pushing: boolean,
   time: number,
 ) {
   ctx.save();
-  ctx.translate(p.x, p.y);
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(p.x), Math.round(p.y));
   ctx.scale(p.face, 1);
+  const half = (20 * PX) / 2;
 
-  // Board: from the side, a flip around its long axis shows edge → grip → edge → graphic.
-  const f = p.flip >= 0 ? p.flip : 0;
-  const a = f * Math.PI * 2;
-  const tuck = p.flip >= 0 ? Math.sin(f * Math.PI) * 9 : 0;
-  const deckY = -7 - tuck * 0.5;
-  const sinA = Math.sin(a);
-  const cosA = Math.cos(a);
-  const thick = 3 + 7 * Math.abs(sinA);
+  // Board: bottom of the wheels sits on p.y. During a flip it spins through its faces, a bit lower.
+  const flipping = p.flip >= 0;
+  const board = sprites.board[flipping ? FLIP_FRAMES[Math.min(3, Math.floor(p.flip * 4))] : "rest"];
+  const boardY = -5 * PX + (flipping ? PX : 0);
+  ctx.drawImage(board, -half, boardY, 20 * PX, 5 * PX);
 
-  ctx.fillStyle = MUTED;
-  for (const wx of [-9, 9]) {
-    ctx.beginPath();
-    ctx.arc(wx, deckY + cosA * 4.5, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = Math.abs(sinA) < 0.3 ? HEADING : sinA > 0 ? GRIP : ACCENT;
-  ctx.beginPath();
-  ctx.roundRect(-16, deckY - thick / 2, 32, thick, 2);
-  ctx.fill();
-
-  // Rider.
-  const bend = 2 + p.squash * 5 + tuck * 0.4;
-  const feetY = deckY - 3 - tuck;
-  const hipY = -24 + p.squash * 4 - tuck * 0.6;
-  const lean = (p.vx / RUN) * 3 * p.face;
-  const shoulderX = 2 + lean;
-  const shoulderY = hipY - 13;
-  const phase = (time * 2.5) % 1;
-  const backFoot =
-    pushing && phase < 0.5
-      ? { x: -8 - Math.sin(phase * 2 * Math.PI) * 9, y: 0 }
-      : { x: -7, y: feetY };
-
-  ctx.strokeStyle = ACCENT;
-  ctx.fillStyle = ACCENT;
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  for (const foot of [backFoot, { x: 7, y: feetY }]) {
-    ctx.moveTo(0, hipY);
-    ctx.lineTo(foot.x / 2 + bend, (hipY + foot.y) / 2);
-    ctx.lineTo(foot.x, foot.y);
-  }
-  ctx.moveTo(0, hipY);
-  ctx.lineTo(shoulderX, shoulderY);
-  const armLift = p.ground ? 0 : -9;
-  ctx.moveTo(-9, shoulderY + 7 + armLift);
-  ctx.lineTo(shoulderX, shoulderY + 1);
-  ctx.lineTo(shoulderX + 10, shoulderY + 6 + armLift);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(shoulderX + 1, shoulderY - 6, 5, 0, Math.PI * 2);
-  ctx.fill();
+  // Frog: feet on the deck, tucked up while the board flips.
+  let pose = "idle";
+  if (flipping || !p.ground) pose = "air";
+  else if (p.squash > 0.3) pose = "crouch";
+  else if (pushing && (time * 2.5) % 1 < 0.5) pose = "push";
+  else if (time % 3.2 < 0.14) pose = "blink";
+  const frog = sprites.frog[pose];
+  const lift = flipping ? Math.round(Math.sin(p.flip * Math.PI) * 4) * PX : 0;
+  const deckTop = -4 * PX;
+  ctx.drawImage(frog, -half, deckTop - (FEET[pose] + 1) * PX - lift, 20 * PX, frog.height * PX);
   ctx.restore();
 }
 
@@ -234,6 +270,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
       getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains-mono").trim() ||
       "monospace";
     const keys = input.current;
+    const sprites = makeSprites();
 
     let scale = 1;
     let viewH = 600;
@@ -414,7 +451,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
       ctx.fill();
 
       const pushing = p.ground && !done && Math.abs(p.vx) > 40 && (keys.left || keys.right);
-      drawSkater(ctx, p, pushing, clock);
+      drawSkater(ctx, sprites, p, pushing, clock);
 
       const hud = `${Math.max(0, Math.round(-p.y / PX_PER_M))}m / ${goalM}m|${elapsed.toFixed(1)}s`;
       if (hud !== lastHud) {
