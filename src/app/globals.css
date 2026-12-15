@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #161618;
+  --color-surface: #1b1b1e;
+  --color-border: #2a2a2e;
+  --color-text: #c9c9ce;
+  --color-text-dim: #a3a3a9;
+  --color-heading: #ececef;
+  --color-muted: #8a8a90;
+  --color-link: #d6d6da;
+  --color-accent: #e08a64;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.65;
+    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* One shared width for every block, so all edges line up.
+   Padding grows with the screen and respects phone notches. */
+@utility shell {
+  --gutter: clamp(20px, 4vw, 48px);
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+
+@utility text-link {
+  color: var(--color-link);
+  transition: color 150ms;
+  @variant hover {
+    color: #fff;
+  }
+  &:active {
+    color: #fff;
+  }
+}
+
+@utility section-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Case-study body. `## Heading` in the MDX becomes a numbered accent label:
+   above the text on phones, in a left column on laptops. */
+@layer components {
+  .case-study {
+    counter-reset: section;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .case-study > h2 {
+    counter-increment: section;
+    margin-top: 40px;
+    color: var(--color-accent);
+    @apply section-label;
+  }
+
+  .case-study > h2::before {
+    content: counter(section, decimal-leading-zero) " · ";
+  }
+
+  .case-study ul {
+    display: grid;
+    gap: 8px;
+    padding-left: 18px;
+    list-style: disc;
+  }
+
+  .case-study ol {
+    display: grid;
+    gap: 8px;
+    padding-left: 22px;
+    list-style: decimal;
+  }
+
+  .case-study li::marker {
+    color: var(--color-muted);
+  }
+
+  .case-study strong {
+    color: var(--color-heading);
+    font-weight: 500;
+  }
+
+  .case-study :is(p, li) a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    @apply text-link;
+  }
+
+  .case-study :not(pre) > code {
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  .case-study pre {
+    overflow-x: auto;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 13px;
+  }
+
+  @media (width >= 64rem) {
+    .case-study {
+      grid-template-columns: 220px minmax(0, 1fr);
+      column-gap: 48px;
+    }
+
+    .case-study > * {
+      grid-column: 2;
+      max-width: 680px;
+    }
+
+    .case-study > h2 {
+      grid-column: 1;
+    }
+
+    /* Keep the first block level with its label. */
+    .case-study > h2 + * {
+      margin-top: 37px;
+    }
+
+    .case-study > .wide {
+      max-width: none;
+    }
+  }
+}
+
+/* Layers of <CursorGlow />. Glow is fainter than the contact block's because text sits on it. */
+@layer components {
+  .cursor-glow {
+    background: radial-gradient(
+      closest-side,
+      rgb(224 138 100 / 0.18),
+      rgb(224 138 100 / 0.06) 60%,
+      transparent
+    );
+    animation: breathe 5s ease-in-out infinite alternate;
+  }
+
+  .cursor-stripes {
+    background: repeating-linear-gradient(170deg, rgb(22 22 24 / 0.35) 0 2px, transparent 2px 9px);
+    mask-image: radial-gradient(closest-side, #000 50%, transparent);
+  }
+
+  .cursor-dots {
+    background-image: radial-gradient(rgb(224 138 100 / 0.75) 1px, transparent 1.5px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(closest-side, #000, transparent 85%);
+  }
+
+  @keyframes breathe {
+    from {
+      transform: scale(0.88);
+    }
+    to {
+      transform: scale(1.08);
+    }
+  }
+}
