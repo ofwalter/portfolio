@@ -36,3 +36,8 @@ npm run build    # same check Vercel runs
 ## Deploying
 
 Push to GitHub and import the repo at vercel.com/new. No settings or environment variables needed.
+
+**Temporary password:** set `SITE_PASSWORD` (in `.env.local` locally, and under Project →
+Settings → Environment Variables on Vercel, then redeploy) and the whole site asks for it. Any
+username works. Remove the variable to open the site again; delete `src/proxy.ts` once it's no
+longer needed.
