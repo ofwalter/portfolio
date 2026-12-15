@@ -2,32 +2,47 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { ArrowUpRight } from "@/components/ArrowUpRight";
 import { mdxComponents } from "@/components/mdx";
+import { TypeTag } from "@/components/TypeTag";
 import { site } from "@/content";
-import { getCaseStudies } from "@/lib/case-studies";
+import { getProjectBody, viewableProjects } from "@/lib/projects";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Unpublished slugs aren't generated, so production serves a 404 for them. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getCaseStudies().map(({ slug }) => ({ slug }));
+  return viewableProjects().map(({ slug }) => ({ slug }));
+}
+
+function findProject(slug: string) {
+  return viewableProjects().find((p) => p.slug === slug);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const study = getCaseStudies().find((s) => s.slug === slug);
-  return { title: study?.title, description: study?.summary };
+  const project = findProject((await params).slug);
+  return project ? { title: project.title, description: project.description } : {};
 }
 
-export default async function CaseStudyPage({ params }: Props) {
+export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const studies = getCaseStudies();
-  const index = studies.findIndex((s) => s.slug === slug);
-  if (index === -1) notFound();
+  const project = findProject(slug);
+  if (!project) notFound();
 
-  const study = studies[index];
-  const next = studies.length > 1 ? studies[(index + 1) % studies.length] : null;
+  const body = getProjectBody(project);
+  const viewable = viewableProjects();
+  const index = viewable.indexOf(project);
+  const next = viewable.length > 1 ? viewable[(index + 1) % viewable.length] : null;
+
+  const links =
+    project.type === "personal"
+      ? [
+          { label: site.project.links.github, href: project.githubUrl },
+          { label: site.project.links.demo, href: project.demoUrl },
+        ].filter((link): link is { label: string; href: string } => Boolean(link.href))
+      : [];
 
   return (
     <main className="shell pt-8 pb-20 sm:pt-12">
@@ -35,22 +50,40 @@ export default async function CaseStudyPage({ params }: Props) {
         href="/#projects"
         className="inline-flex min-h-11 items-center font-mono text-sm text-muted transition-colors hover:text-white active:text-white"
       >
-        ← {site.caseStudy.back}
+        ← {site.project.back}
       </Link>
-      <h1 className="mt-6 font-serif text-[40px] leading-[1.05] text-heading sm:text-5xl">{study.title}</h1>
-      <p className="mt-4 max-w-[680px] text-lg">{study.summary}</p>
 
-      <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-border py-5 md:grid-cols-4">
-        {(["role", "when", "stack", "status"] as const).map((key) => (
-          <div key={key} className="min-w-0">
-            <dt className="font-mono text-[13px] text-muted">{site.caseStudy.meta[key]}</dt>
-            <dd className="text-[15px] text-heading">{study[key]}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <h1 className="font-serif text-[40px] leading-[1.05] text-heading sm:text-5xl">{project.title}</h1>
+        <TypeTag type={project.type} />
+      </div>
+      <p className="mt-3 font-mono text-[13px] text-text-dim">{project.tech.join(" · ")}</p>
+      <p className="mt-4 max-w-[680px] text-lg">{project.description}</p>
+
+      {project.type === "work" ? (
+        <p className="mt-10 border-y border-border py-5 text-[15px] text-muted">{site.project.workNote}</p>
+      ) : (
+        links.length > 0 && (
+          <ul className="mt-10 flex flex-wrap gap-x-6 border-y border-border py-3">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-link inline-flex min-h-11 items-center gap-1.5 font-mono text-sm"
+                >
+                  {link.label}
+                  <ArrowUpRight />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
 
       <article className="case-study mt-4">
-        <MDXRemote source={study.body} components={mdxComponents} />
+        <MDXRemote source={body} components={mdxComponents} />
       </article>
 
       {next && (
@@ -58,7 +91,7 @@ export default async function CaseStudyPage({ params }: Props) {
           href={`/work/${next.slug}`}
           className="group mt-20 flex flex-wrap justify-between gap-x-8 gap-y-1 border-y border-border py-5 active:bg-white/[0.03]"
         >
-          <span className="text-text-dim">{site.caseStudy.next}</span>
+          <span className="text-text-dim">{site.project.next}</span>
           <span className="font-medium text-heading transition-colors group-hover:text-white">
             {next.title} →
           </span>

@@ -2,23 +2,30 @@
  * ─────────────────────────────────────────────────────────────
  *  ALL SITE TEXT LIVES HERE. Edit, save, done.
  *
- *  - Text starting with "Filler" is waiting for you to replace it.
+ *  - Text starting with "Filler" or "TODO" is waiting for you to replace it.
  *  - Add / remove / reorder items by editing the lists.
  *  - Leave any link as "" and it disappears from the site.
- *  - Case studies are separate: content/case-studies/*.mdx
+ *  - Project pages are separate: content/projects/<slug>.mdx
  * ─────────────────────────────────────────────────────────────
  */
 
 export type Job = { title: string; company: string; dates: string; bullets: string[] };
 
+export type ProjectType = "work" | "personal";
+
 export type Project = {
-  name: string;
-  stack: string[];
-  blurb: string;
-  /** GitHub or live demo URL. Ignored when `caseStudy` is set. */
-  href?: string;
-  /** File name in content/case-studies, without ".mdx". */
-  caseStudy?: string;
+  title: string;
+  /** URL (/work/<slug>) and file name in content/projects, without ".mdx". */
+  slug: string;
+  type: ProjectType;
+  description: string;
+  tech: string[];
+  /** Off: no link to the page from home, and /work/<slug> is a 404 in production (still viewable in `npm run dev`). */
+  published: boolean;
+  /** Personal projects only. */
+  githubUrl?: string;
+  /** Personal projects only. */
+  demoUrl?: string;
 };
 
 // ── You ──────────────────────────────────────────────────────
@@ -64,28 +71,40 @@ export const experience: Job[] = [
 
 export const projects: Project[] = [
   {
-    name: "Microservice Log Analysis Agent",
-    stack: ["python", "gemma", "k8s"],
-    blurb: "Filler: one sentence on what this does and who it helps.",
-    caseStudy: "lsca",
+    title: "OS Wallet",
+    slug: "os-wallet",
+    type: "personal",
+    description: "TODO: one sentence on what this does and who it helps.",
+    tech: ["next.js", "plaid", "postgres"],
+    published: false,
+    // TODO: githubUrl: "https://github.com/ofwalter/<repo>",
+    // TODO: demoUrl: "https://…",
   },
   {
-    name: "Case Routing Agent",
-    stack: ["python", "rag"],
-    blurb: "Filler: one sentence on what this does and who it helps.",
-    caseStudy: "case-routing-agent",
+    title: "CRM + MCP",
+    slug: "crm-mcp",
+    type: "personal",
+    description: "TODO: one sentence on what this does and who it helps.",
+    tech: ["next.js", "mcp"],
+    published: false,
+    // TODO: githubUrl: "https://github.com/ofwalter/<repo>",
+    // TODO: demoUrl: "https://…",
   },
   {
-    name: "OS Wallet",
-    stack: ["next.js", "plaid", "postgres"],
-    blurb: "Filler: one sentence on what this does and who it helps.",
-    href: "https://github.com/",
+    title: "Microservice Log Analysis Agent",
+    slug: "log-analysis-agent",
+    type: "work",
+    description: "TODO: one sentence on what this does and who it helps.",
+    tech: ["python", "gemma", "k8s"],
+    published: false,
   },
   {
-    name: "CRM + MCP",
-    stack: ["next.js", "mcp"],
-    blurb: "Filler: one sentence on what this does and who it helps.",
-    href: "https://github.com/",
+    title: "Case Routing Agent",
+    slug: "case-routing-agent",
+    type: "work",
+    description: "TODO: one sentence on what this does and who it helps.",
+    tech: ["python", "rag"],
+    published: false,
   },
 ];
 
@@ -121,10 +140,11 @@ export const site = {
   },
   contact: "Let's talk",
   footer: "built with next.js · deployed on vercel",
-  caseStudy: {
-    back: "case studies",
-    next: "Next case study",
-    meta: { role: "role", when: "when", stack: "stack", status: "status" },
+  project: {
+    back: "projects",
+    next: "Next project",
+    links: { github: "github", demo: "demo" },
+    workNote: "Built internally at SAS, so the code isn't public.",
     screenshotPlaceholder: "screenshot goes here",
   },
   notFound: { title: "Page Not Found", back: "back home" },

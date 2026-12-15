@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "gray-matter": "^4.0.3",
     "next": "^16.5.1",
     "next-mdx-remote": "^6.0.0",
     "react": "^19.3.1",

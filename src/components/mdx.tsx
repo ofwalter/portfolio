@@ -25,7 +25,7 @@ function Pipeline({ steps }: { steps: string }) {
   );
 }
 
-/** <Screenshot src="/lsca.png" alt="What it shows" />  (no src = placeholder box) */
+/** <Screenshot src="/os-wallet.png" alt="What it shows" />  (no src = placeholder box) */
 function Screenshot({ src, alt }: { src?: string; alt: string }) {
   return (
     <div className="wide relative my-2 aspect-video overflow-hidden rounded-lg border border-border bg-surface">
@@ -33,7 +33,7 @@ function Screenshot({ src, alt }: { src?: string; alt: string }) {
         <Image src={src} alt={alt} fill sizes="(min-width: 1280px) 916px, 100vw" className="object-cover" />
       ) : (
         <span className="absolute inset-0 grid place-items-center font-mono text-[13px] text-muted">
-          {site.caseStudy.screenshotPlaceholder}
+          {site.project.screenshotPlaceholder}
         </span>
       )}
     </div>
