@@ -8,10 +8,10 @@ export function Contact() {
   if (!profile.email) return null;
 
   return (
-    <section id="contact" className="shell mt-20 sm:mt-[120px]">
+    <section id="contact" className="shell mt-12 sm:mt-16">
       <a
         href={`mailto:${profile.email}`}
-        className="relative isolate flex h-[340px] items-center justify-center overflow-hidden border-t border-border text-[#e4e4e7] transition-colors hover:text-white active:text-white sm:h-[420px]"
+        className="relative isolate flex h-[300px] items-center justify-center overflow-hidden border-t border-border text-[#e4e4e7] transition-colors hover:text-white active:text-white sm:h-[360px]"
       >
         <span
           aria-hidden

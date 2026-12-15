@@ -109,7 +109,7 @@ Footer
 - One row: school + degree (left), year in mono (right).
 
 ### Contact
-- Full-width block (1120px), `420px` tall, top border, `120px` space above.
+- Full-width block (1120px), `360px` tall (300px on phones), top border, `64px` space above (48px on phones).
 - Whole block is one `mailto:` link.
 - Centered `Let's talk ↗` in serif, `#e4e4e7` → white on hover.
 - Behind it, offset slightly left of center: an orange glow (`radial-gradient` of accent at 45% → 12% → transparent, `blur(14px)`, ~460×340px ellipse) with a faint diagonal stripe overlay (`repeating-linear-gradient(170deg, …)`). Both `aria-hidden`.
