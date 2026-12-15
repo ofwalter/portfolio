@@ -10,17 +10,22 @@ export function Projects() {
       <ul>
         {projects.map((project) => {
           const href = `/work/${project.slug}`;
+          const words = project.title.split(" ");
+          const last = words.pop();
+          const rest = words.join(" ");
           return (
             <Row key={project.slug} href={href}>
               <div className={rowGrid}>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3
-                    className={`font-serif text-2xl leading-tight transition-colors group-hover/link:text-white ${href ? "text-accent" : "text-heading"}`}
-                  >
-                    {project.title}
-                    {href && <LinkArrow href={href} className="ml-2 size-[0.7em]" />}
+                <div>
+                  <h3 className="font-serif text-2xl leading-tight text-accent transition-colors group-hover/link:text-white">
+                    {rest && `${rest} `}
+                    {/* The arrow stays on the line with the title's last word. */}
+                    <span className="whitespace-nowrap">
+                      {last}
+                      <LinkArrow href={href} className="ml-2 size-[0.7em]" />
+                    </span>
                   </h3>
-                  <TypeTag type={project.type} />
+                  <TypeTag type={project.type} className="mt-1 block" />
                 </div>
                 <p className={rowMeta}>{project.tech.join(" · ")}</p>
                 <p className="text-[15px] text-text-dim sm:col-span-2 xl:col-span-1">{project.description}</p>
