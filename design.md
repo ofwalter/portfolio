@@ -62,7 +62,7 @@ Accent is used in **three places max** per page. Don't spread it.
 - Gap between sections: `80px`. Top of main: `72px`.
 - Rows: `16–20px` vertical padding, `1px border` top (last row also bottom).
 - Background: dot grid on the page wrapper:
-  `radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)`, size `28px 28px`.
+  `radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px)`, size `28px 28px`.
 
 ### Responsive
 
@@ -206,7 +206,7 @@ public/resume.pdf
 
 ## 7. Interaction and accessibility
 
-- Dot grid (`DotGrid.tsx`): the cursor gently pushes nearby grid dots aside and they spring back. Canvas redraw of the CSS grid; mouse only, off for `prefers-reduced-motion`.
+- Dot grid (`DotGrid.tsx`): canvas redraw of the CSS grid that is never quite still. A slow swell sways the rows, a droplet ripple lands every few seconds (and on click or tap) and spreads out, briefly brightening dots at its crest, and the mouse nudges nearby dots aside. Off for `prefers-reduced-motion`, which keeps the static CSS grid.
 - Otherwise hover states only: link color brightens, row titles go white, "Let's talk" goes white. No scroll animations.
 - Real `<a>` elements for everything clickable; external links use `target="_blank" rel="noopener"`.
 - Decorative glow and stripes are `aria-hidden`.
