@@ -25,7 +25,7 @@ export type Project = {
 
 export const profile = {
   name: "Owen Walter",
-  role: "Support engineer building applied AI tools",
+  role: "Applied AI & Support Engineer",
   location: "San Diego, CA",
   timeZone: "America/Los_Angeles",
   email: "owen.ofw@gmail.com",
@@ -47,9 +47,7 @@ export const experience: Job[] = [
     company: "SAS",
     dates: "2026 – present",
     bullets: [
-      "Supporting the Viya platform suite.",
-      "Building internal AI tooling.",
-      "Working on the AI enablement initiative.",
+      "Solving complex SAS Viya issues and building internal AI tools."
     ],
   },
   {
@@ -57,8 +55,7 @@ export const experience: Job[] = [
     company: "SAS",
     dates: "2025 – 2026",
     bullets: [
-      "Built a 500+ user scheduling system, replacing legacy.",
-      "Learned about and supported SAS customers through problems.",
+      "Automated scheduling and case routing for the support team."
     ],
   },
 ];
@@ -67,7 +64,7 @@ export const experience: Job[] = [
 
 export const projects: Project[] = [
   {
-    name: "LSCA · Log Knowledge Base",
+    name: "Microservice Log Analysis Agent",
     stack: ["python", "gemma", "k8s"],
     blurb: "Filler: one sentence on what this does and who it helps.",
     caseStudy: "lsca",
