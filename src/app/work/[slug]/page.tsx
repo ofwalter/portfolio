@@ -5,20 +5,19 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowUpRight } from "@/components/ArrowUpRight";
 import { mdxComponents } from "@/components/mdx";
 import { TypeTag } from "@/components/TypeTag";
-import { site } from "@/content";
-import { getProjectBody, viewableProjects } from "@/lib/projects";
+import { projects, site } from "@/content";
+import { getProjectBody } from "@/lib/projects";
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Unpublished slugs aren't generated, so production serves a 404 for them. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return viewableProjects().map(({ slug }) => ({ slug }));
+  return projects.map(({ slug }) => ({ slug }));
 }
 
 function findProject(slug: string) {
-  return viewableProjects().find((p) => p.slug === slug);
+  return projects.find((p) => p.slug === slug);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -32,9 +31,8 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
 
   const body = getProjectBody(project);
-  const viewable = viewableProjects();
-  const index = viewable.indexOf(project);
-  const next = viewable.length > 1 ? viewable[(index + 1) % viewable.length] : null;
+  const index = projects.indexOf(project);
+  const next = projects.length > 1 ? projects[(index + 1) % projects.length] : null;
 
   const links =
     project.type === "personal"

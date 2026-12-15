@@ -1,5 +1,4 @@
 import { projects, site } from "@/content";
-import { projectHref } from "@/lib/projects";
 import { LinkArrow } from "./ArrowUpRight";
 import { Row, rowGrid, rowMeta } from "./Row";
 import { Section } from "./Section";
@@ -10,7 +9,7 @@ export function Projects() {
     <Section id="projects" label={site.sections.projects}>
       <ul>
         {projects.map((project) => {
-          const href = projectHref(project);
+          const href = `/work/${project.slug}`;
           return (
             <Row key={project.slug} href={href}>
               <div className={rowGrid}>

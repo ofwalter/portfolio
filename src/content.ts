@@ -20,8 +20,6 @@ export type Project = {
   type: ProjectType;
   description: string;
   tech: string[];
-  /** Off: no link to the page from home, and /work/<slug> is a 404 in production (still viewable in `npm run dev`). */
-  published: boolean;
   /** Personal projects only. */
   githubUrl?: string;
   /** Personal projects only. */
@@ -76,7 +74,6 @@ export const projects: Project[] = [
     type: "personal",
     description: "TODO: one sentence on what this does and who it helps.",
     tech: ["next.js", "plaid", "postgres"],
-    published: false,
     // TODO: githubUrl: "https://github.com/ofwalter/<repo>",
     // TODO: demoUrl: "https://…",
   },
@@ -86,7 +83,6 @@ export const projects: Project[] = [
     type: "personal",
     description: "TODO: one sentence on what this does and who it helps.",
     tech: ["next.js", "mcp"],
-    published: false,
     // TODO: githubUrl: "https://github.com/ofwalter/<repo>",
     // TODO: demoUrl: "https://…",
   },
@@ -96,7 +92,6 @@ export const projects: Project[] = [
     type: "work",
     description: "TODO: one sentence on what this does and who it helps.",
     tech: ["python", "gemma", "k8s"],
-    published: false,
   },
   {
     title: "Case Routing Agent",
@@ -104,7 +99,6 @@ export const projects: Project[] = [
     type: "work",
     description: "TODO: one sentence on what this does and who it helps.",
     tech: ["python", "rag"],
-    published: false,
   },
 ];
 

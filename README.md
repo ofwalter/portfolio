@@ -5,7 +5,7 @@
 | To change | Edit |
 |---|---|
 | Any text or link on the home page | `src/content.ts` |
-| A project's list entry (title, type, tech, links, published) | `projects` in `src/content.ts` |
+| A project's list entry (title, type, tech, links) | `projects` in `src/content.ts` |
 | A project page | `content/projects/<slug>.mdx` |
 | Resume | replace `public/resume.pdf` |
 | Images | put them in `public/`, refer to them as `/name.png` |
@@ -14,12 +14,8 @@ Search the project for `Filler`, `TODO`, `20XX`, `example.com` and bare `github.
 links to find what still needs replacing. Once the repo is connected to Vercel, every push
 redeploys the site, including edits made directly on github.com.
 
-**Projects** are listed in order in `src/content.ts`. Each has a `type` (`"work"` or `"personal"`)
-and a `published` flag:
-
-- Published: the home-page row links to `/work/<slug>`.
-- Not published: no page in production (404), but it still shows under `npm run dev` at
-  `/work/<slug>`. A personal project with a `githubUrl` links its row to GitHub instead.
+**Projects** are listed in order in `src/content.ts`. Each has a `type` (`"work"` or `"personal"`),
+and its home-page row links to its page at `/work/<slug>`.
 
 **Add a project:** add an entry to `projects`, then create `content/projects/<slug>.mdx` (copy one of
 the same type). The page's `##` headings must be exactly these, in order, or the build fails:

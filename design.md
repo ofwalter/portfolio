@@ -165,7 +165,7 @@ export const experience: Job[] = [
 
 export type Project = {
   title: string; slug: string; type: "work" | "personal"; description: string; tech: string[];
-  published: boolean; githubUrl?: string; demoUrl?: string;
+  githubUrl?: string; demoUrl?: string;
 };
 export const projects: Project[] = [
   { title: "OS Wallet", slug: "os-wallet", type: "personal", /* … */ },
