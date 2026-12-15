@@ -90,14 +90,16 @@ export const projects: Project[] = [
     title: "Log Analysis Agent",
     slug: "log-analysis-agent",
     type: "work",
-    description: "TODO: one sentence on what this does and who it helps.",
+    description:
+      "Self-hosted LLM pipeline that traces log errors back through microservice source code to find causes and fixes.",
     tech: ["python", "gemma", "k8s"],
   },
   {
     title: "Case Routing Agent",
     slug: "case-routing-agent",
     type: "work",
-    description: "TODO: one sentence on what this does and who it helps.",
+    description:
+      "RAG agent that matches incoming support cases against a knowledge base to route each one to the right team.",
     tech: ["python", "rag"],
   },
 ];
