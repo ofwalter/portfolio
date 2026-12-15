@@ -33,7 +33,7 @@ const BEST_KEY = "skate-best";
 
 type Plat = { x: number; y: number; w: number };
 type Input = { left: boolean; right: boolean; jump: boolean; queued: boolean };
-type Win = { time: number; flips: number; best: number };
+type Win = { time: number; best: number };
 
 /** Small seeded random so the level is the same every visit. */
 function mulberry32(seed: number) {
@@ -174,9 +174,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
     let elapsed = 0;
     let started = false;
     let done = false;
-    let flips = 0;
     let clock = 0;
-    let popups: { x: number; y: number; age: number }[] = [];
 
     const reset = () => {
       Object.assign(p, { x: W / 2, y: 0, vx: 0, vy: 0, face: 1, ground: true, jumps: 0, coyote: 0, buffer: 0, flip: -1, squash: 0 });
@@ -184,8 +182,6 @@ export function SkateGame({ copy }: { copy: Copy }) {
       elapsed = 0;
       started = false;
       done = false;
-      flips = 0;
-      popups = [];
       keys.queued = false;
       setWin(null);
     };
@@ -196,12 +192,11 @@ export function SkateGame({ copy }: { copy: Copy }) {
       const saved = Number(localStorage.getItem(BEST_KEY)) || Infinity;
       const best = Math.min(saved, elapsed);
       localStorage.setItem(BEST_KEY, String(best));
-      setWin({ time: elapsed, flips, best });
+      setWin({ time: elapsed, best });
     };
 
     const update = (dt: number) => {
       clock += dt;
-      popups = popups.filter((pop) => (pop.age += dt) < 0.9);
       p.squash = Math.max(0, p.squash - dt * 6);
       if (done) return;
 
@@ -238,8 +233,6 @@ export function SkateGame({ copy }: { copy: Copy }) {
           p.jumps = 2;
           p.flip = 0;
           p.buffer = 0;
-          flips++;
-          popups.push({ x: p.x, y: p.y - 56, age: 0 });
         }
       }
       if (!keys.jump && p.vy < -JUMP * JUMP_CUT) p.vy = -JUMP * JUMP_CUT;
@@ -331,14 +324,6 @@ export function SkateGame({ copy }: { copy: Copy }) {
       const pushing = p.ground && !done && Math.abs(p.vx) > 40 && (keys.left || keys.right);
       drawSkater(ctx, p, pushing, clock);
 
-      ctx.textAlign = "center";
-      ctx.font = `11px ${mono}`;
-      for (const pop of popups) {
-        ctx.fillStyle = `rgb(224 138 100 / ${1 - pop.age / 0.9})`;
-        ctx.fillText(copy.popup, pop.x, pop.y - pop.age * 30);
-      }
-      ctx.textAlign = "start";
-
       const hud = `${Math.max(0, Math.round(-p.y / PX_PER_M))}m / ${goalM}m|${elapsed.toFixed(1)}s`;
       if (hud !== lastHud) {
         lastHud = hud;
@@ -403,7 +388,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [copy.popup]);
+  }, []);
 
   /** Touch buttons: hold to move, press to jump. */
   const hold = (key: "left" | "right" | "jump") => ({
@@ -436,8 +421,7 @@ export function SkateGame({ copy }: { copy: Copy }) {
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg/80 text-center backdrop-blur-sm">
             <p className="font-serif text-5xl leading-none text-heading">{copy.win}</p>
             <p className="font-mono text-[13px] text-muted tabular-nums">
-              {copy.stats.time} {win.time.toFixed(1)}s · {copy.stats.flips} {win.flips} · {copy.stats.best}{" "}
-              {win.best.toFixed(1)}s
+              {copy.stats.time} {win.time.toFixed(1)}s · {copy.stats.best} {win.best.toFixed(1)}s
             </p>
             <button
               type="button"
