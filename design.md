@@ -209,7 +209,7 @@ public/resume.pdf
 
 ## 7. Interaction and accessibility
 
-- Cursor glow (`CursorGlow.tsx`): a fainter "Let's talk" glow trails the mouse behind the page and lights up nearby grid dots. Mouse only; off for touch and `prefers-reduced-motion`.
+- Dot grid (`DotGrid.tsx`): the cursor gently pushes nearby grid dots aside and they spring back. Canvas redraw of the CSS grid; mouse only, off for `prefers-reduced-motion`.
 - Otherwise hover states only: link color brightens, row titles go white, "Let's talk" goes white. No scroll animations.
 - Real `<a>` elements for everything clickable; external links use `target="_blank" rel="noopener"`.
 - Decorative glow and stripes are `aria-hidden`.

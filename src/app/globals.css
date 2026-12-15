@@ -36,6 +36,11 @@
     background-size: 28px 28px;
   }
 
+  /* <DotGrid /> draws the dots instead. */
+  [data-live-grid] body {
+    background-image: none;
+  }
+
   h1,
   h2,
   h3 {
@@ -181,35 +186,3 @@
   }
 }
 
-/* Layers of <CursorGlow />. Glow is fainter than the contact block's because text sits on it. */
-@layer components {
-  .cursor-glow {
-    background: radial-gradient(
-      closest-side,
-      rgb(224 138 100 / 0.18),
-      rgb(224 138 100 / 0.06) 60%,
-      transparent
-    );
-    animation: breathe 5s ease-in-out infinite alternate;
-  }
-
-  .cursor-stripes {
-    background: repeating-linear-gradient(170deg, rgb(22 22 24 / 0.35) 0 2px, transparent 2px 9px);
-    mask-image: radial-gradient(closest-side, #000 50%, transparent);
-  }
-
-  .cursor-dots {
-    background-image: radial-gradient(rgb(224 138 100 / 0.75) 1px, transparent 1.5px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(closest-side, #000, transparent 85%);
-  }
-
-  @keyframes breathe {
-    from {
-      transform: scale(0.88);
-    }
-    to {
-      transform: scale(1.08);
-    }
-  }
-}

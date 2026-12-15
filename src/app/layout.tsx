@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { CursorGlow } from "@/components/CursorGlow";
+import { DotGrid } from "@/components/DotGrid";
 import { Footer } from "@/components/Footer";
 import { profile, site } from "@/content";
 import "./globals.css";
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <body className="pt-[env(safe-area-inset-top)] font-sans antialiased">
-        <CursorGlow />
+        <DotGrid />
         {children}
         <Footer />
       </body>
