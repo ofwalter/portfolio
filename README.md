@@ -1,50 +1,38 @@
-# Portfolio
+# Owen Walter · Portfolio
 
-## Changing the content
+Personal portfolio and case studies on applied AI, LLM pipelines and internal tools.
 
-| To change | Edit |
-|---|---|
-| Any text or link on the home page | `src/content.ts` |
-| A project's list entry (title, type, tech, links) | `projects` in `src/content.ts` |
-| A project page | `content/projects/<slug>.mdx` |
-| Resume | replace `public/resume.pdf` |
-| Images | put them in `public/`, refer to them as `/name.png` |
+**[owenwalter.dev](https://www.owenwalter.dev)**
 
-Search the project for `Filler`, `TODO`, `20XX`, `example.com` and bare `github.com/` / `linkedin.com/`
-links to find what still needs replacing. Once the repo is connected to Vercel, every push
-redeploys the site, including edits made directly on github.com.
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
 
-**Projects** are listed in order in `src/content.ts`. Each has a `type` (`"work"` or `"personal"`),
-and its home-page row links to its page at `/work/<slug>`.
+## Case studies
 
-**Add a project:** add an entry to `projects`, then create `content/projects/<slug>.mdx` (copy one of
-the same type). The page's `##` headings must be exactly these, in order, or the build fails:
+| Project | Summary |
+| --- | --- |
+| [Log Analysis Pipeline](content/projects/log-analysis-agent.mdx) | Self-hosted LLM pipeline that traces log errors back through microservice source code to find causes and fixes. |
+| [Case Routing Engine](content/projects/case-routing-engine.mdx) | Uses a decision model to recommend the top three teams for a support case, each with a confidence score. |
 
-- Personal: `What it does`, `Key decisions`, `Screenshot`
-- Work: `Summary`, `Problem`, `Approach`, `What went wrong`, `Result`
+## Architecture
 
-The headings are numbered automatically. Two extras:
+- **Typed content:** site copy lives in one TypeScript module, separate from the components that render it.
+- **MDX case studies:** each project page is an MDX file with custom components for pipeline diagrams and results. Its section structure is validated at build time.
+- **Static generation:** project pages are pre-rendered and deployed on Vercel.
+- **Canvas interactions:** the animated background and a small platformer game are hand-written, with no animation or game libraries. The background respects reduced-motion preferences.
 
-```mdx
-<Pipeline steps="logs > parse > *llm* > review" />
-<Screenshot src="/os-wallet.png" alt="What it shows" />
+```text
+content/projects/   Case studies (MDX)
+public/             Static assets
+src/
+├── app/            Routes, layouts and global styles
+├── components/     UI and MDX components
+├── lib/            Project loading and validation
+└── content.ts      Site content and types
 ```
 
-`*Stars*` highlight a pipeline step. A `Screenshot` without `src` shows a placeholder box.
+## Contact
 
-## Running it
-
-```
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # same check Vercel runs
-```
-
-## Deploying
-
-Push to GitHub and import the repo at vercel.com/new. No settings or environment variables needed.
-
-**Temporary password:** set `SITE_PASSWORD` (in `.env.local` locally, and under Project →
-Settings → Environment Variables on Vercel, then redeploy) and the whole site asks for it. Any
-username works. Remove the variable to open the site again; delete `src/proxy.ts` once it's no
-longer needed.
+[LinkedIn](https://www.linkedin.com/in/owenfwalter/) · [GitHub](https://github.com/ofwalter)
